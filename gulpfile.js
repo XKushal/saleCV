@@ -1,12 +1,12 @@
 // Load plugins
-const autoprefixer = require("gulp-autoprefixer");
+let autoprefixer;
 const browsersync = require("browser-sync").create();
 const cleanCSS = require("gulp-clean-css");
 const gulp = require("gulp");
 const header = require("gulp-header");
 const plumber = require("gulp-plumber");
 const rename = require("gulp-rename");
-const sass = require("gulp-sass");
+const sass = require("gulp-sass")(require("sass"));
 const uglify = require("gulp-uglify");
 const pkg = require('./package.json');
 
@@ -60,7 +60,8 @@ gulp.task('vendor', function(cb) {
 });
 
 // CSS task
-function css() {
+async function css() {
+  autoprefixer = (await import("gulp-autoprefixer")).default;
   return gulp
     .src("./scss/*.scss")
     .pipe(plumber())
@@ -69,7 +70,7 @@ function css() {
     }))
     .on("error", sass.logError)
     .pipe(autoprefixer({
-      browsers: ['last 2 versions'],
+      overrideBrowserslist: ['last 2 versions'],
       cascade: false
     }))
     .pipe(header(banner, {
