@@ -1,4 +1,5 @@
 // Load plugins
+const { finished } = require("node:stream/promises");
 let autoprefixer;
 const browsersync = require("browser-sync").create();
 const cleanCSS = require("gulp-clean-css");
@@ -62,7 +63,7 @@ gulp.task('vendor', function(cb) {
 // CSS task
 async function css() {
   autoprefixer = (await import("gulp-autoprefixer")).default;
-  return gulp
+  const stream = gulp
     .src("./scss/*.scss")
     .pipe(plumber())
     .pipe(sass({
@@ -83,6 +84,7 @@ async function css() {
     .pipe(cleanCSS())
     .pipe(gulp.dest("./css"))
     .pipe(browsersync.stream());
+  await finished(stream, { readable: false });
 }
 
 // JS task
